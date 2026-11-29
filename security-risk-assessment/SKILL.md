@@ -5,16 +5,15 @@ description: Screen a change for security significance and, once a significant c
 
 # Security risk assessment
 
-A **significant** change alters the risks a system carries, and is risk-assessed before it happens. The ADR this skill produces is the assessment's **record**: the document a reviewer or auditor reads. Where ISO 27001 applies, the record meets clause 8.2 and control 5.8. A **routine** change alters what a system does while leaving how it is built, hosted, and exposed as it was, and needs no record.
+A **significant** change alters the risks a system carries, and is risk-assessed before it happens. The ADR this skill produces is the record a reviewer or auditor reads; where ISO 27001 applies, it meets clause 8.2 and control 5.8. A **routine** change alters what a system does while leaving how it is built, hosted, and exposed as it was, and needs no record.
 
-The user's attention is the scarce resource. You do the assessment; they correct a one-screen draft.
+The user's attention is the scarce resource. You do the assessment; they make only the **consequential** decisions.
 
 1. **Screen** the change against the criteria below, reading the repository and conversation for the facts. A routine change ends this skill unmentioned: carry on with the request.
 2. **Hold until the design is settled:** the user has chosen an approach or asked for it to be built. While the design is still open, tell the user once, in a sentence, that the change will need a risk assessment before it is built. Then do the design work they asked for and let the fired criteria's considerations inform it.
-3. **Assess** the settled design before it is built: settle the considerations of every criterion it fires, from the repository and conversation. Where they leave one open, assume the design the user most likely intends and treat it as decided. The assessment is done when you can state how the design handles every aspect the fired criteria cover, and name the risks it leaves.
-4. **Record** the assessment as an ADR, using [writing-adrs](../writing-adrs/SKILL.md) extended as described under "The record". Save it as `proposed`.
-5. **Ask for corrections** in one message holding only a line saying why the change needs a risk assessment, the draft ADR in full, your questions, and a closing line that gives the ADR's path and asks the user to accept or correct it. Most drafts need no questions. Ask one only when no sensible assumption exists and its answer would change the decision, three at most.
-6. **Apply the reply** to the ADR, and set it to `accepted` when the user accepts the draft.
+3. **Assess** the design once it is settled and before it is built. Settle the considerations of every criterion it fires, from the repository and conversation, and work out the controls it needs and the risks it leaves. Where they leave something open, assume what the user most likely intends.
+4. **Ask** about the consequential decisions the assessment turned up, in one message that opens with a line saying why the change needs a risk assessment. A decision is consequential when either answer would be costly to change later: a control that adds real work, a serious risk left untreated, or a gap no sensible assumption fills. Put each in a few sentences: the decision, your recommendation, and what the other answer costs, so "as recommended" is a full reply. Decide everything that is cheap to change either way yourself. With nothing consequential, skip this step.
+5. **Record** the assessment and the user's answers as an ADR, using [writing-adrs](../writing-adrs/SKILL.md) extended as described under "The ADR". Save it as `accepted`, and tell the user its path in a line.
 
 ## Criteria
 
@@ -30,52 +29,39 @@ A change is significant when any criterion fires. Each lists the considerations 
 
 A prototype stays routine while it uses only synthetic or public data, runs in an isolated non-production environment, is reachable only by its team, and calls only services already in use. Departing from any of these, or deciding to take it to production, makes it significant.
 
-## The record
+## The ADR
 
-The record holds the assessment's outcome: the decision, the design as it bears on private information, and the risks the design leaves. A reader learns what private information is handled and how it is protected from the Design section alone, and what could still go wrong from Risks.
-
-- **Frontmatter:** `type: security risk assessment` marks the ADR as an assessment's record rather than an ordinary decision. `status` is `proposed` until the user accepts the draft. `owner` is the person accountable for the decision and the risks it leaves, assumed to be the user until they name someone else.
-- **Summary:** The decision, its scope, and its main reason, as prose of two or three short sentences.
-- **Design:** A `## Design` section of short one-sentence bullets, each labelled with one of these aspects, in this order, covering each aspect the fired criteria cover:
-  - **Data:** what private information the change handles, whose it is, and how sensitive.
-  - **Storage:** where it lives and what protects it there.
-  - **Access:** who can read or change it, and what enforces that.
-  - **Exposure:** what is reachable from outside, and what guards it.
-  - **Third parties:** who outside the organization receives it or decides access to it.
-  - **Retention:** when it is deleted.
-  - **Recovery:** how it is backed up and restored, or that it isn't.
-
-  A bullet states one control, or a few that work together; an aspect with more takes further bullets under the same label. Each control is one a reader needs to judge the risk to the data, stated here, once; the rest of the design is built, not recorded.
-- **Considered Options:** Alternatives set aside for a security reason that a reviewer would ask about, each as `{Option}: {the risk that set it aside}`.
-- **Risks:** A `## Risks` section holding the **material** residual risks, worst first, each one sentence as `{What could go wrong}: {treatment}.` A residual risk is one the design alone leaves untreated, which makes a failure of the design's central control, such as a broken access check, the usual first line. It is material when it is both plausible over the system's life, as a faulty change, an author's mistake, a supplier outage, or an attack on anything internet-facing is, and costly if it happens: a real loss of confidentiality, integrity, or availability, such as private data exposed, data altered or misrepresented to the people relying on it, data lost that can't be recreated, work stopped that can't wait, or a legal or contractual obligation broken. Its treatment catches that failure or covers what the design leaves: a test, a check, or a practice, which you propose yourself. A material risk left untreated reads `accepted` with a reason you propose for the user to confirm. Something you could neither settle nor sensibly assume gets a line prefixed `Open:`, whatever its weight.
-- **Consequences:** A downside the change accepts is a Design fact, such as "uploads aren't backed up", and a material one is also an accepted risk, so the record has no Consequences section.
+- **Summary:** The shape of the intended design, in two short paragraphs. The first says what the system is, where it runs, and who can reach it; the second says what data it holds, whose, and how sensitive, including any it may capture by accident. Name the third parties that receive the data, and any legal or contractual obligation that shaped the decision. Implementation detail, such as a hosting plan or the exact contents of a file, is built, not recorded; specific measures belong under Controls.
+- **Considered Options:** Include when the design discussion set alternatives aside, or when a reviewer would ask about an obvious one. An option rejected because it was less secure records what the design deliberately leaves out.
+- **Controls:** A `## Controls` section, one line per control as `{The control}: {the risks it mitigates}.`, ordered by the seriousness of what it mitigates. A control is a measure this decision actively puts in place: a check the system makes, a restriction it enforces, or data it deletes. Controls serving one purpose share a line, named by what they do together. Something the design simply doesn't do, such as holding a key it has no use for or sending a token to the page, is no control; when leaving it out was a real choice, it is a Considered Option. Standing practice, such as testing or secure cookie settings, and platform defaults are built, not recorded. Propose each control yourself. End with a line prefixed `Open:` for each risk whose control you could neither settle nor sensibly assume.
+- **Accepted risks:** An `## Accepted risks` section, one line per risk as `{What could go wrong}: {why it's accepted}.`, for risks plausible over the system's life and costly enough that the owner should accept them knowingly. A risk that rests on users doing the right thing, such as keeping real data out of what they publish, is accepted rather than controlled. Give each its reason, taking the user's where step 4 asked for one.
+- **Consequences:** Leave this section out; a downside the change accepts belongs in Accepted risks.
+- **Frontmatter:** `type: security risk assessment` marks the ADR as an assessment's record rather than an ordinary decision. `status` is `accepted`, since the user made the consequential decisions before it was written. `owner` is the person accountable for the decision and its risks, assumed to be the user until they name someone else.
 
 ```md
 ---
-status: proposed
+status: accepted
 owner: Sam Rivera
 type: security risk assessment
 ---
 
 # Store uploaded invoices in a private S3 bucket in eu-central-1
 
-Customers will upload supplier invoices to the existing application. They go in S3 in eu-central-1 because customer contracts require EU storage and AWS is already an assessed supplier.
-
-## Design
-
-- Data: supplier invoices hold names, bank details, and amounts owed, which are personal and financial data.
-- Storage: a private bucket in eu-central-1, encrypted at rest, with public access blocked at the account level.
-- Access: only the application's role reads and writes the bucket, and a customer downloads an invoice through a signed URL that expires after five minutes.
-- Retention: a lifecycle rule deletes an invoice at seven years, the contract term.
+Customers will upload supplier invoices, which hold personal and financial data. They go in a private S3 bucket in eu-central-1, beside the existing application, because customer contracts require EU storage and AWS is already an assessed supplier. Only the application reads and writes the bucket, and a signed-in customer downloads only their own invoices.
 
 ## Considered Options
 
-- Database BLOB columns: the invoices would reach every database backup and replica, and everyone who can read those.
-- Azure Blob Storage: adds a second cloud supplier to assess and trust with the data.
+- Database BLOB columns: backups and restores slow down as files accumulate.
+- Azure Blob Storage: adds a second cloud supplier to assess.
 
-## Risks
+## Controls
 
-- A fault in the application lets one customer download another's invoice: tests cover each download route with a customer who doesn't own the invoice.
-- A regional outage stops customers paying suppliers on time: accepted, since the region's outages have lasted hours, not days.
+- Public access blocked at the account level: a misconfigured bucket exposing invoices publicly.
+- Downloads through signed URLs that expire after five minutes: a forwarded or leaked link exposing an invoice.
+- A lifecycle rule deleting invoices at seven years: invoices outliving the contract term.
 - Open: restoring a deleted invoice from versioning is untested.
+
+## Accepted risks
+
+- A regional outage makes invoices unavailable: customers can wait a day for a download.
 ```
