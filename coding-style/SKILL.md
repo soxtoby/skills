@@ -10,7 +10,9 @@ These rules outrank existing code. Where nearby code breaks a rule, new code fol
 ## General
 - Use American English spelling for both code and user-facing text.
 - Use sentence case for all user-facing text.
-- Keep comments sparse and useful. Use them to explain why, not to narrate what the code already says.
+
+## Comments
+Non-obvious behavior forced by an external dependency, platform, vendor, or protocol we cannot reshape should be explained in a comment. If there are surprises in our own code, rename, extract, type, or re-architect to make the behavior obvious without a comment. When a comment is still necessary, write it for a future maintainer reading it months from now without today's context: someone who will "fix" the surprising code back to the obvious version unless the comment tells them why it is this way and what breaks if they change it.
 
 ## Code structure
 - Functions should always be defined below (after) where they are used in the same file, so control flow reads from top to bottom. This includes test helpers, which go below the tests that call them; only setup and teardown (`beforeEach`/`afterEach` hooks and shared fixtures) go above the tests.
