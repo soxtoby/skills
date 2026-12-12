@@ -1,8 +1,10 @@
 # Babysitting a PR stack
 
-Apply the babysit workflow to every tracked PR. Start with the requested PR and discover descendants through native stack metadata or recursively matching each PR's head branch to another PR's base branch. Include only demonstrated stack dependencies.
+Record the initiating user's GitHub account ID at startup and retain it across wakes. Use the ID supplied by the handoff or, for a direct request, the authenticated user's ID. If the initiator is unknown, track only explicitly requested PRs.
 
-At startup and on every wake, refresh stack membership using linked-PR metadata and the host's PR data. Add newly discovered layers, link them to this thread, handle existing feedback, and register a watch for each open PR. A watch on the root alone does not cover the stack. Preserve previously tracked PRs through merges, branch deletion, and base retargeting.
+Track PRs the user explicitly requests regardless of author. At startup and on every wake, discover descendants using native stack metadata or by recursively matching each PR's head branch to another PR's base branch. Automatically add a descendant only when GitHub confirms its author ID matches the initiator's. Preserve tracked PRs through merges, branch deletion, and base retargeting.
+
+Apply the babysit workflow only to tracked PRs. Link each to this thread, handle existing feedback, and register a watch for each open PR. A watch on the root alone does not cover the stack.
 
 Use stack or repository events for new-layer discovery when supported. If available watches do not wake on newly stacked PRs, explain that discovery occurs on subsequent wakes and ask the user to send new PR links to this thread for immediate pickup. Do not claim continuous discovery without an event source.
 
